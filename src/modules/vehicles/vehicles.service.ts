@@ -57,7 +57,20 @@ const updateVehicle = async (payload: Record<string, unknown>, id: any) => {
   return result;
 };
 const deleteVehicle = async (id: any) => {
-  const result = await pool.query(`DELETE FROM vehicles WHERE id = $1`, [id]);
+  // Step 1: Check status
+  const check = await pool.query(
+    `SELECT availability_status FROM vehicles WHERE id = $1`,
+    [id]
+  );
+
+  if (check.rows[0].availability_status === "booked") {
+    throw new Error("This vehicle is booked and cannot be deleted");
+  }
+
+  const result = await pool.query(
+    `DELETE FROM vehicles WHERE id = $1 RETURNING *`,
+    [id]
+  );
   return result;
 };
 export const vehicleServices = {

@@ -19,6 +19,7 @@ const createUser = async (req: Request, res: Response) => {
 };
 const loginUser = async (req: Request, res: Response) => {
   const {email, password} = req.body
+  console.log(email, password);
   try {
     const result = await authServices.loginUser(email, password);
     res.status(200).json({
