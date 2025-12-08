@@ -33,6 +33,9 @@ const updateUser = async (id: number, payload: Record<string, any>) => {
   values.push(id);
 
   const result = await pool.query(query, values);
+  if (result.rows.length === 0) {
+    return null; 
+  }
 
   return result.rows[0];
 };

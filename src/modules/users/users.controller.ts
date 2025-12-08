@@ -44,17 +44,17 @@ const updateUser = async (req: Request, res: Response) => {
     }
 
     const updatedUser = await userServices.updateUser(targetId, req.body);
-    if (updateUser.length === 0) {
-      res.status(404).json({
+    if (!updatedUser) {
+      return res.status(404).json({
         success: false,
         message: "User not found",
         data: [],
       });
     } else {
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
         message: "User updated successfully",
-        data: updateUser,
+        data: updatedUser,
       });
     }
   } catch (err: any) {
