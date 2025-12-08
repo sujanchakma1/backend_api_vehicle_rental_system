@@ -1,16 +1,44 @@
-🚗 Vehicle Rental Management — Backend (Node.js + Express + PostgreSQL)
+# 🚗 Vehicle Rental Management — Backend
 
-A role-based vehicle rental backend system with JWT authentication, admin controls, customer bookings, and secure data handling.
+**Node.js • Express.js • PostgreSQL • JWT Authentication**
 
-🔧 Project Setup
-1️⃣ Clone Repository
+A production-grade, role-based backend system for managing vehicle rentals. Built with clean architecture, secure authentication, and clear separation of admin vs. customer capabilities.
+
+---
+
+## 🔥 Key Features
+
+* Full JWT-based authentication & authorization
+* Role-driven access control (Admin vs. Customer)
+* Secure password hashing with bcrypt
+* Vehicle availability lifecycle management
+* Booking workflow with pricing logic & date validation
+* Prevent destructive actions (e.g., admin cannot delete users with active bookings)
+* PostgreSQL relational schema with clean joins
+* Consistent error handling with structured responses
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+
+```bash
 git clone your-repo-url
 cd vehicle-rental-backend
+```
 
-2️⃣ Install Dependencies
+### 2. Install Dependencies
+
+```bash
 npm install
+```
 
-3️⃣ Create .env File
+### 3. Environment Variables
+
+Create a `.env` file with:
+
+```env
 PORT=5000
 
 DB_USER=postgres
@@ -20,98 +48,119 @@ DB_PASSWORD=your_database_password
 DB_PORT=5432
 
 JWT_SECRET=your_jwt_secret
+```
 
-🗄 Database Setup
+---
 
-PostgreSQL এ নিচের তিনটি টেবিল থাকতে হবে:
+## 🗄 Database Requirements
 
-users
+The system requires three PostgreSQL tables:
 
-vehicles
+* `users`
+* `vehicles`
+* `bookings`
 
-bookings
+*(Schema and integration are pre-configured in the project.)*
 
-(তুমার প্রজেক্টে already structured আছে।)
+---
 
-▶ Run Project
+## ▶ Run the Server
+
+```bash
 npm run dev
-
+```
 
 Server will start at:
 
+```
 http://localhost:5000
+```
 
-🔐 Admin Login Credentials
+---
 
-Ready-made admin account:
+## 🔐 Admin Credentials (Preloaded)
 
+```
 email: admin@gmail.com
 password: 123456
 role: admin
+```
 
-🔑 Authentication Flow
-👉 Login to get JWT Token
-POST /api/v1/auth/signin
+Use these credentials to log in and obtain a JWT token for admin routes.
 
+---
+
+## 🔑 Authentication Flow
+
+### 1. Sign In
+
+**POST** `/api/v1/auth/signin`
 
 Body:
 
+```json
 {
   "email": "admin@gmail.com",
   "password": "123456"
 }
+```
 
-👉 Use Token for all protected routes
+### 2. Include Token in Protected Routes
+
+```
 Authorization: Bearer <jwt_token>
+```
 
-📦 Core Features
-👤 Users
+---
 
-Admin can manage all users
+## 📦 Core Features
 
-Admin cannot delete a user who has active bookings
+### 👤 User Management
 
-Customers can update only their own profile
+* **Admin:** full user list, update access, conditional delete
+* **Customer:** update own profile only
+* Safety guard: users with active bookings cannot be deleted
 
-🚙 Vehicles
+### 🚙 Vehicle Management
 
-Add / Update / Delete (Admin Only)
+* Admin can add, edit, delete vehicles
+* Automatic availability change on booking & return
+* Public endpoint for browsing vehicles
 
-Auto-update availability on booking
+### 📝 Booking Management
 
-📘 Bookings
+* Customers can create bookings
+* Pricing auto-calculated based on date difference
+* Role-based retrieval:
 
-Create booking
+  * Customer → Only cancel
+  * Admin → Mark as returned (vehicle becomes available again)
 
-Booking list based on role
+---
 
-Admin → sees all bookings
+## 📬 API Endpoints Summary
 
-Customer → sees own bookings
+| Method | Endpoint      | Description           | Access         |
+| ------ | ------------- | --------------------- | -------------- |
+| POST   | /auth/signup  | Register a new user   | Public         |
+| POST   | /auth/signin  | Login & receive JWT   | Public         |
+| GET    | /bookings     | Fetch bookings        | Admin/Customer |
+| POST   | /bookings     | Create a booking      | Customer       |
+| PUT    | /bookings/:id | Update booking status | Role-based     |
+| GET    | /vehicles     | Get all vehicles      | Public         |
+| POST   | /vehicles     | Add new vehicle       | Admin          |
 
-Booking update
+---
 
-Customer → can only cancel
+## 🧰 Tech Stack
 
-Admin → can mark returned
+* Node.js
+* Express.js
+* PostgreSQL
+* JWT Authentication
+* bcrypt.js
+* pg (node-postgres)
 
-📬 API Endpoints Overview
-Method	Endpoint	Description	Access
-POST	/auth/signup	Register	Public
-POST	/auth/signin	Login & JWT	Public
-GET	/bookings	Get bookings	Admin/Customer
-POST	/bookings	Create booking	Customer
-PUT	/bookings/:id	Update status	Role-based
-GET	/vehicles	Get all vehicles	Public
-POST	/vehicles	Add new vehicle	Admin
-🧑‍💻 Tech Stack
+---
 
-Node.js
-
-Express.js
-
-PostgreSQL
-
-JWT Authentication
-
-bcrypt Password Hashing
+This README is structured for clarity, highlights all core features, and makes it easy for contributors or users to get started immediately.
