@@ -47,8 +47,16 @@ const createBooking = async (payload: Record<string, any>) => {
     [vehicle_id]
   );
 
+  const booking = bookingRes.rows[0];
+
   return {
-    ...bookingRes.rows[0],
+    id: booking.id,
+    customer_id: booking.customer_id,
+    vehicle_id: booking.vehicle_id,
+    rent_start_date: formatDate(booking.rent_start_date),
+    rent_end_date: formatDate(booking.rent_end_date),
+    total_price: Number(booking.total_price),
+    status: booking.status,
     vehicle: {
       vehicle_name: vehicle.vehicle_name,
       daily_rent_price: vehicle.daily_rent_price,
@@ -56,6 +64,90 @@ const createBooking = async (payload: Record<string, any>) => {
   };
 };
 
+const getAllBookings = async (user: any) => {
+  const isAdmin = user.role === "admin";
+  let query;
+  let params:any = [];
+
+  // 🔥 1) Admin → সব বুকিং + customer info + vehicle info
+  if (isAdmin) {
+    query = `
+      SELECT 
+        b.id, b.customer_id, b.vehicle_id,
+        b.rent_start_date, b.rent_end_date, b.total_price, b.status,
+        u.name as customer_name, u.email as customer_email,
+        v.vehicle_name, v.registration_number
+      FROM bookings b
+      JOIN users u ON b.customer_id = u.id
+      JOIN vehicles v ON b.vehicle_id = v.id
+      ORDER BY b.id DESC
+    `;
+  }
+
+  // 🔥 2) Customer → শুধু নিজের বুকিং
+  else {
+    query = `
+      SELECT 
+        b.id, b.vehicle_id,
+        b.rent_start_date, b.rent_end_date, b.total_price, b.status,
+        v.vehicle_name, v.registration_number, v.type
+      FROM bookings b
+      JOIN vehicles v ON b.vehicle_id = v.id
+      WHERE b.customer_id = $1
+      ORDER BY b.id DESC
+    `;
+    params = [user.id];
+  }
+
+  const result = await pool.query(query, params);
+
+  // 🔄 Format output
+  const data = result.rows.map((row) => {
+    if (isAdmin) {
+      return {
+        id: row.id,
+        customer_id: row.customer_id,
+        vehicle_id: row.vehicle_id,
+        rent_start_date: formatDate(row.rent_start_date),
+        rent_end_date: formatDate(row.rent_end_date),
+        total_price: Number(row.total_price),
+        status: row.status,
+        customer: {
+          name: row.customer_name,
+          email: row.customer_email,
+        },
+        vehicle: {
+          vehicle_name: row.vehicle_name,
+          registration_number: row.registration_number,
+        },
+      };
+    } else {
+      return {
+        id: row.id,
+        vehicle_id: row.vehicle_id,
+        rent_start_date: formatDate(row.rent_start_date),
+        rent_end_date: formatDate(row.rent_end_date),
+        total_price: Number(row.total_price),
+        status: row.status,
+        vehicle: {
+          vehicle_name: row.vehicle_name,
+          registration_number: row.registration_number,
+          type: row.type,
+        },
+      };
+    }
+  });
+
+  return {
+    success: true,
+    message: isAdmin
+      ? "Bookings retrieved successfully"
+      : "Your bookings retrieved successfully",
+    data,
+  };
+};
+
 export const bookingServices = {
   createBooking,
+  getAllBookings
 };
