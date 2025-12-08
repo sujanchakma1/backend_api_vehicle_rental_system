@@ -67,7 +67,7 @@ npm run dev
 Server will start at:
 
 ```
-http://localhost:5000
+https://vehicle-rental-system-seven-xi.vercel.app
 ```
 
 ---
