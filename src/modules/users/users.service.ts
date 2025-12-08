@@ -37,11 +37,20 @@ const updateUser = async (id: number, payload: Record<string, any>) => {
 };
 
 const deleteUser = async (id: any) => {
+  const bookingCheck = await pool.query(
+    `SELECT * FROM bookings WHERE customer_id = $1`,
+    [id]
+  );
+
+  if (bookingCheck.rows.length > 0) {
+    throw new Error("Cannot delete user: User has active bookings");
+  }
+
   const result = await pool.query(
     `DELETE FROM users WHERE id = $1 RETURNING *`,
     [id]
   );
-  return result;
+  return result.rows[0];
 };
 
 export const userServices = {

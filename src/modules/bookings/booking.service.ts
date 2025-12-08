@@ -67,9 +67,8 @@ const createBooking = async (payload: Record<string, any>) => {
 const getAllBookings = async (user: any) => {
   const isAdmin = user.role === "admin";
   let query;
-  let params:any = [];
+  let params: any = [];
 
-  // 🔥 1) Admin → সব বুকিং + customer info + vehicle info
   if (isAdmin) {
     query = `
       SELECT 
@@ -84,7 +83,6 @@ const getAllBookings = async (user: any) => {
     `;
   }
 
-  // 🔥 2) Customer → শুধু নিজের বুকিং
   else {
     query = `
       SELECT 
@@ -101,7 +99,6 @@ const getAllBookings = async (user: any) => {
 
   const result = await pool.query(query, params);
 
-  // 🔄 Format output
   const data = result.rows.map((row) => {
     if (isAdmin) {
       return {
@@ -147,7 +144,68 @@ const getAllBookings = async (user: any) => {
   };
 };
 
+const updateBooking = async (bookingId: number, status: string, user: any) => {
+  const bookingRes = await pool.query(`SELECT * FROM bookings WHERE id = $1`, [
+    bookingId,
+  ]);
+  if (bookingRes.rows.length === 0) {
+    throw new Error("Booking not found");
+  }
+
+  const booking = bookingRes.rows[0];
+
+  if (user.role === "customer") {
+    if (booking.customer_id !== user.id) {
+      throw new Error("You are not allowed to update this booking");
+    }
+
+    if (status !== "cancelled") {
+      throw new Error("Customers can only cancel their bookings");
+    }
+
+    if (booking.status !== "active") {
+      throw new Error("Cannot cancel a non-active booking");
+    }
+  }
+
+  const updated = await pool.query(
+    `
+      UPDATE bookings
+      SET status = $1
+      WHERE id = $2
+      RETURNING *
+    `,
+    [status, bookingId]
+  );
+
+  const updatedBooking = updated.rows[0];
+
+  if (status === "returned" && user.role === "admin") {
+    await pool.query(
+      `UPDATE vehicles SET availability_status = 'available' WHERE id = $1`,
+      [updatedBooking.vehicle_id]
+    );
+
+    return {
+      ...updatedBooking,
+      rent_start_date: formatDate(updatedBooking.rent_start_date),
+      rent_end_date: formatDate(updatedBooking.rent_end_date),
+      total_price: Number(updatedBooking.total_price),
+      vehicle: { availability_status: "available" },
+    };
+  }
+
+  return {
+    ...updatedBooking,
+    rent_start_date: formatDate(updatedBooking.rent_start_date),
+    rent_end_date: formatDate(updatedBooking.rent_end_date),
+    total_price: Number(updatedBooking.total_price),
+  };
+};
+
+
 export const bookingServices = {
   createBooking,
-  getAllBookings
+  getAllBookings,
+  updateBooking
 };
