@@ -11,7 +11,7 @@ const port = config.port;
 app.use(express.json());
 initDB()
 
-//Authentication
+//API
 app.use("/api/v1/auth", authRoutes)
 app.use("/api/v1/vehicles",vehicleRoutes )
 app.use("/api/v1/users", userRoutes)
