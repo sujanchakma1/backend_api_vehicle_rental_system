@@ -18,16 +18,18 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/bookings", bookingRoutes);
 
 //* Unknown route
+
+
+app.get("/", (req: Request, res: Response) => {
+  res.send("Vehicle Rental System is Running");
+});
+
 app.use((req: Request, res: Response) => {
   res.status(404).json({
     success: false,
     message: "Route not found",
     path: req.path,
   });
-});
-
-app.get("/", (req: Request, res: Response) => {
-  res.send("Vehicle Rental System is Running");
 });
 
 app.listen(port, () => {

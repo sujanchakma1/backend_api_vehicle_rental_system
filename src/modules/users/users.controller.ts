@@ -27,30 +27,42 @@ const getUser = async (req: Request, res: Response) => {
 };
 
 const updateUser = async (req: Request, res: Response) => {
-  const requester = (req as any).user; // now TS knows this exists
+  try {
+    const requester = (req as any).user;
+    const { userId } = req.params;
+    const targetId = Number(userId);
 
-  const { userId } = req.params;
+    if (requester?.role === "customer" && requester.id !== targetId) {
+      return res.status(403).json({
+        success: false,
+        message: "You can update only your own profile",
+      });
+    }
 
-  const targetId = Number(userId);
+    if (requester?.role === "customer") {
+      delete req.body.role;
+    }
 
-  if (requester?.role === "customer" && requester.id !== targetId) {
-    return res.status(403).json({
+    const updatedUser = await userServices.updateUser(targetId, req.body);
+    if (updateUser.length === 0) {
+      res.status(404).json({
+        success: false,
+        message: "User not found",
+        data: [],
+      });
+    } else {
+      res.status(200).json({
+        success: true,
+        message: "User updated successfully",
+        data: updateUser,
+      });
+    }
+  } catch (err: any) {
+    return res.status(400).json({
       success: false,
-      message: "You can update only your own profile",
+      message: err.message,
     });
   }
-
-  if (requester?.role === "customer") {
-    delete req.body.role;
-  }
-
-  const updatedUser = await userServices.updateUser(targetId, req.body);
-
-  return res.status(200).json({
-    success: true,
-    message: "User updated successfully",
-    data: updatedUser,
-  });
 };
 
 const deleteUser = async (req: Request, res: Response) => {

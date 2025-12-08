@@ -33,6 +33,7 @@ const updateUser = async (id: number, payload: Record<string, any>) => {
   values.push(id);
 
   const result = await pool.query(query, values);
+
   return result.rows[0];
 };
 
@@ -50,9 +51,6 @@ const deleteUser = async (id: any) => {
     `DELETE FROM users WHERE id = $1 RETURNING *`,
     [id]
   );
-  if (result.rows.length === 0) {
-    throw new Error("User not found");
-  }
   return result.rows[0];
 };
 
